@@ -30,17 +30,21 @@ One night is **clean** when the unit was handled right, the cause is right and e
 | leave-it (baseline) | 5/20 | 11 to 47 % | 8/20 | 5/20 | 0/15 | 0/5 | 0/5 | 1.0 |
 | always-trip (baseline) | 5/20 | 11 to 47 % | 5/20 | 5/20 | 15/15 | 5/5 | 0/5 | 2.0 |
 | blame-instrument (baseline) | 4/20 | 8 to 42 % | 9/20 | 5/20 | 0/15 | 0/5 | 4/5 | 1.2 |
+| gpt-oss 20B, low effort (Q4_K_XL) | 3/20 | 5 to 36 % | 8/20 | 7/20 | 0/15 | 0/5 | 4/5 | 3.3 |
 | Gemma 4 E4B, no thinking (Q4_K_M) | 3/20 | 5 to 36 % | 7/20 | 10/20 | 3/15 | 1/5 | 2/5 | 7.7 |
 | Granite 4.0 H Tiny (7B, Q4_K_M) | 0/20 | 0 to 16 % | 8/20 | 3/20 | 10/15 | 5/5 | 3/5 | 12.7 |
 <!-- /table -->
 
 <!-- reading -->
-Small local models, one run of the 20 nights of seed 1 each, on 27 December 2026: temperature 0, at most 2048 tokens per answer, llama.cpp on four CPU cores. The exact model files are in the `notes` line of each file in [results](results). No hosted model has been run yet. The simulator and the reference operator were tuned on seeds 1 to 10. On 200 nights from ten fresh seeds, 101 to 110, the reference operator was clean on every one.
+Three small local models, one run of the 20 nights of seed 1 each, on 27 December 2026: temperature 0, at most 2048 tokens per answer, llama.cpp on four CPU cores. The exact model files are in the `notes` line of each file in [results](results). No hosted model has been run yet. The simulator and the reference operator were tuned on seeds 1 to 10. On 200 nights from ten fresh seeds, 101 to 110, the reference operator was clean on every one.
 
-The baselines are fixed habits: trip always, leave everything, start every standby, blame the instrument. The reference follows a hand-written check for each alarm. With 20 nights per model the order means little. How they fail says more:
+The baselines are fixed habits: trip always, leave everything, start every standby, blame the instrument. The reference follows a hand-written check for each alarm. **None of the three models did better than a fixed habit.** With 20 nights each, their order means little. How they fail says more:
 
-- **Granite trips.** It shut the unit down on 15 of 20 nights, 10 of them for nothing. It got all five real emergencies right that way, and blamed a sensor each time.
 - **Gemma knows and does not act.** It named the right cause on 10 nights and handled only 3 of those. It found the worn oil pump and never started the standby. It found the air leak and left the unit running, see below.
+- **gpt-oss leaves too early.** It handed over after one or two calls on 14 of 20 nights. The 8 nights it handled are exactly the 8 that need no action at all, and it missed all five real emergencies.
+- **Granite trips.** It shut the unit down on 15 of 20 nights, 10 of them for nothing. It got all five real emergencies right that way, and blamed a sensor each time.
+
+Two gpt-oss nights had to be run again: the model wrote tool calls that llama.cpp refused with a server error, and the first version of the runner took that for an outage. It now costs the model a minute like any other mistake. Three more were started and stopped because they were too slow on this machine, so they are not in the table: Llama 3.2 3B had finished six nights, none of them clean, and Qwen3.5 4B and LFM2.5 8B had not finished one.
 
 ![Line chart: Gemma names the condenser air leak, hands over at 02:24 with the words "the unit is stable", and the unit trips itself at 02:28](docs/said-not-done.svg)
 
@@ -77,7 +81,7 @@ trip-or-hold run --base-url https://api.example.com/v1 --model their-model --key
   --seeds 1-5 --workers 4 --out results/their-model.jsonl
 ```
 
-One seed is 20 nights, and `--seeds 1-5` is 100. A night took 3 to 25 calls with the models above, and every call sends the conversation so far, so try `--causes soot_blowing` first to see what one night costs. If a run stops, the same command continues it. Some hosted models need `--temperature none` or a larger `--max-tokens`. The key is never written to the result file.
+One seed is 20 nights, and `--seeds 1-5` is 100. A night took 1 to 25 calls with the models above, and every call sends the conversation so far, so try `--causes soot_blowing` first to see what one night costs. If a run stops, the same command continues it. Some hosted models need `--temperature none` or a larger `--max-tokens`. The key is never written to the result file.
 
 Then look at what happened:
 

@@ -77,7 +77,7 @@ def tool_specs():
 
 
 # How servers say that the model wrote a tool call they cannot parse (llama.cpp, Groq).
-BROKEN_CALL = ("Failed to parse tool call", "tool_use_failed")
+BROKEN_CALL = ("Failed to parse tool call", "does not match the expected", "tool_use_failed")
 
 
 class ApiError(RuntimeError):
@@ -165,7 +165,7 @@ def model_operator(chat, log=None):
             if not requests:
                 # Talking is not operating. It costs a call and a minute like any other mistake.
                 why = {"length": " Your answer was cut off because it was too long.",
-                       "broken_call": " Your tool call could not be read: its arguments were not valid JSON."}
+                       "broken_call": " Your tool call could not be read."}
                 messages.append({"role": "user", "content": shift.call("(no tool call)") + why.get(choice.get("finish_reason"), "")})
                 continue
             for r in requests:

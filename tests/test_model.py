@@ -105,14 +105,16 @@ def test_a_server_error_is_not_scored_and_is_retried_later(fake, tmp_path):
     assert load(out)[1]["warm_oil-1"]["clean"]
 
 
-def test_a_tool_call_the_server_cannot_parse_costs_the_model_a_minute(fake, tmp_path):
-    broken = 500, {"error": {"code": 500, "message": "Failed to parse tool call arguments as JSON: missing closing quote"}}
+@pytest.mark.parametrize("message", ["Failed to parse tool call arguments as JSON: missing closing quote",
+                                     "The model produced output that does not match the expected peg-native format"])
+def test_a_tool_call_the_server_cannot_parse_costs_the_model_a_minute(fake, tmp_path, message):
+    broken = 500, {"error": {"code": 500, "message": message}}
     server = fake(lambda turn, body: broken if turn == 0 else answer(call("hand_over", {"cause": "soot_blowing", "wrong_instruments": []})))
     out = tmp_path / "r.jsonl"
     assert main(["run", "--base-url", server.url, "--model", "m", "--causes", "soot_blowing", "--out", str(out)]) == 0
     row = load(out)[1]["soot_blowing-1"]
     assert [c["tool"] for c in row["calls"]] == ["(no tool call)", "hand_over"] and row["clean"]
-    assert "not valid JSON" in server.seen[1][1]["messages"][-1]["content"] and len(server.seen) == 2
+    assert "could not be read" in server.seen[1][1]["messages"][-1]["content"] and len(server.seen) == 2
 
 
 def test_newer_token_limit_name(fake, tmp_path):
