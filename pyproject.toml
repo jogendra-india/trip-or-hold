@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trip-or-hold"
+version = "0.1.0"
+description = "AI models take the night shift of a simulated steam unit. Sensors lie, alarms look alike. Who trips it for nothing?"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Jogendra"}]
+keywords = ["benchmark", "llm", "agents", "evaluation", "simulation", "diagnosis"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "iapws>=1.5"]
+
+[project.scripts]
+trip-or-hold = "triporhold.cli:main"
+
+[tool.setuptools]
+packages = ["triporhold"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

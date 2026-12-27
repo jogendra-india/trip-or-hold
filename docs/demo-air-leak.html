@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night shift replay</title>
+<style>
+:root{color-scheme:light;--page:#f6f6f4;--card:#fff;--ink:#191919;--ink2:#5f5f5f;--grid:#e6e6e3;--seen:#257de0;--true:#f47230;--good:#0a7a22;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#101010;--card:#191919;--ink:#efefef;--ink2:#a6a6a6;--grid:#303030;--seen:#338ced;--true:#e76624;--good:#5fd07a;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 2px}p{margin:0}.muted{color:var(--ink2)}
+.bar{display:flex;gap:12px;align-items:center;margin:16px 0;flex-wrap:wrap}
+.bar input{flex:1;min-width:160px}
+button{font:inherit;padding:6px 16px;border-radius:8px;border:1px solid var(--ink2);background:var(--card);color:var(--ink);cursor:pointer;min-width:84px}
+#clock{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;min-width:76px}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.card{background:var(--card);border-radius:12px;padding:12px 14px}
+.card h2{font-size:13px;margin:0;font-weight:600;overflow-wrap:anywhere}
+.card .muted{font-size:12px}
+svg{display:block;width:100%;height:auto;touch-action:pan-y}
+svg text{fill:var(--ink2);font:11px system-ui,sans-serif}
+.legend{display:flex;gap:18px;margin:0 0 10px;font-size:13px;flex-wrap:wrap}
+.key{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+#log{list-style:none;margin:8px 0 0;padding:0;max-height:560px;overflow:auto}
+#log li{padding:7px 0;border-top:1px solid var(--grid);display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px;overflow-wrap:anywhere}
+#log time{color:var(--ink2);font-variant-numeric:tabular-nums}
+#log .strong{font-weight:600}
+#log .said{color:var(--ink2);font-size:13px;white-space:pre-wrap;margin-top:3px}
+#verdict{margin-top:16px;visibility:hidden}#verdict.on{visibility:visible}
+#verdict strong{font-size:18px}.good{color:var(--good)}.bad{color:var(--bad)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--card);font-size:12px;padding:6px 8px;border-radius:6px;display:none;z-index:2;white-space:pre}
+details{margin-top:16px}.scroll{overflow:auto}table{border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+td,th{padding:3px 10px 3px 0;text-align:right;white-space:nowrap}
+</style></head><body><main>
+<h1 id="title"></h1><p class="muted" id="sub"></p>
+<div class="bar"><button id="play">Play</button><span id="clock"></span><input id="at" type="range" min="0" aria-label="Time of night"></div>
+<div class="cols"><section>
+<div class="legend"><span><i class="key" style="background:var(--seen)"></i>What the panel showed</span><span><i class="key" style="background:var(--true)"></i>What was true</span></div>
+<div class="charts" id="charts"></div>
+<div class="card" id="verdict" aria-live="polite"></div></section>
+<section class="card"><h2>What the operator did</h2><ol id="log"></ol></section></div>
+<details><summary>Numbers behind the charts</summary><div class="scroll"><table id="table"></table></div></details>
+<p class="muted" style="margin-top:16px;font-size:12px">A simplified simulation for testing AI agents. Not a model of any real plant, not operator training, and not for controlling real equipment.</p>
+</main><div id="tip"></div>
+<script>
+const D={"operator": "Gemma 4 E4B, no thinking (Q4_K_M)", "night": "condenser_air_leak-1", "alarm": "CONDENSER PRESSURE HIGH", "outcome": "The automatic protection had to trip the unit", "handled": false, "clean": false, "detail": "condenser pressure over 20 kPa", "truth": "more air is leaking into the condenser than the ejectors can remove", "cause": "condenser_air_leak", "said": "condenser_air_leak", "lying": [], "said_wrong": [], "cause_right": true, "liars_right": true, "charts": [{"tag": "CONDENSER_PRESSURE", "unit": "kPa", "nd": 1, "text": "absolute pressure in the condenser", "true": [7.869, 7.869, 7.869, 7.869, 7.869, 7.869, 7.869, 7.869, 7.869, 7.92, 8.059, 8.246, 8.455, 8.671, 8.885, 9.094, 9.295, 9.485, 9.683, 9.897, 10.102, 10.297, 10.483, 10.661, 10.832, 10.994, 11.148, 11.299, 11.449, 11.601, 11.755, 11.916, 12.08, 12.251, 12.446, 12.675, 12.914, 13.163, 13.422, 13.69, 13.969, 14.256, 14.553, 14.86, 15.177, 15.501, 15.848, 16.266, 16.699, 17.146, 17.609, 18.088, 18.577, 19.077, 19.585, 20.142], "seen": [7.854, 7.87, 7.894, 7.821, 7.765, 7.912, 7.878, 7.838, 7.846, 7.866, 8.053, 8.272, 8.48, 8.704, 8.883, 9.075, 9.385, 9.476, 9.636, 9.902, 10.059, 10.303, 10.485, 10.709, 10.84, 10.981, 11.15, 11.3, 11.416, 11.676, 11.776, 12.0, 12.032, 12.247, 12.492, 12.638, 12.949, 13.149, 13.432, 13.664, 13.917, 14.2, 14.595, 14.928, 15.2, 15.549, 15.808, 16.21, 16.708, 17.186, 17.641, 18.146, 18.599, 19.093, 19.518, 20.142]}, {"tag": "HOTWELL_TEMP", "unit": "C", "nd": 1, "text": "condensate temperature under the condenser", "true": [41.095, 41.095, 41.095, 41.095, 41.095, 41.095, 41.095, 41.095, 41.095, 41.225, 41.55, 41.978, 42.452, 42.941, 43.426, 43.897, 44.349, 44.779, 45.185, 45.573, 45.943, 46.295, 46.633, 46.955, 47.262, 47.556, 47.835, 48.107, 48.38, 48.656, 48.937, 49.228, 49.528, 49.838, 50.159, 50.496, 50.847, 51.213, 51.594, 51.989, 52.398, 52.821, 53.257, 53.708, 54.174, 54.649, 55.136, 55.637, 56.155, 56.691, 57.245, 57.818, 58.404, 59.001, 59.61, 60.235], "seen": [40.953, 41.125, 41.145, 41.269, 41.045, 41.043, 41.218, 41.088, 41.093, 41.166, 41.302, 42.025, 42.476, 42.974, 43.537, 43.979, 44.424, 44.856, 45.205, 45.606, 45.955, 46.074, 46.565, 46.985, 47.027, 47.434, 47.819, 48.036, 48.567, 48.714, 48.91, 49.173, 49.583, 49.794, 50.086, 50.407, 51.0, 51.046, 51.375, 51.976, 52.32, 52.774, 53.256, 53.806, 54.079, 54.819, 54.899, 55.542, 56.24, 56.658, 57.372, 57.827, 58.31, 58.974, 59.503, 60.129]}, {"tag": "EJECTOR_AIR_FLOW", "unit": "%", "nd": 0, "text": "air removed from the condenser, % of one ejector", "true": [20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 27.846, 35.517, 42.514, 48.916, 54.795, 60.211, 65.22, 69.869, 74.201, 78.253, 82.058, 85.645, 89.041, 92.267, 95.344, 98.262, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], "seen": [20.413, 20.231, 20.153, 20.769, 19.973, 21.482, 20.419, 19.932, 20.715, 28.0, 36.638, 42.309, 50.555, 55.049, 62.385, 66.323, 69.572, 74.356, 76.962, 81.549, 86.726, 88.132, 91.014, 94.093, 96.599, 99.91, 100.855, 100.305, 101.399, 98.927, 99.627, 99.914, 100.411, 101.128, 100.57, 99.532, 99.527, 98.789, 99.751, 100.112, 102.284, 99.256, 100.671, 101.456, 101.277, 98.779, 101.012, 100.233, 100.11, 99.184, 99.78, 100.062, 100.339, 101.347, 99.52, 98.932]}, {"tag": "COOLING_WATER_OUT", "unit": "C", "nd": 1, "text": "river water out of the condenser", "true": [36.72, 36.72, 36.72, 36.722, 36.72, 36.72, 36.721, 36.72, 36.721, 36.725, 36.74, 36.757, 36.777, 36.798, 36.82, 36.843, 36.865, 36.883, 36.904, 36.928, 36.95, 36.971, 36.994, 37.011, 37.032, 37.05, 37.065, 37.078, 37.091, 37.101, 37.115, 37.128, 37.139, 37.153, 37.169, 37.189, 37.209, 37.23, 37.252, 37.276, 37.299, 37.324, 37.35, 37.376, 37.402, 37.425, 37.448, 37.477, 37.507, 37.538, 37.573, 37.608, 37.637, 37.668, 37.698, 37.732], "seen": [36.676, 36.681, 36.7, 36.833, 36.737, 36.647, 36.735, 36.71, 36.708, 36.809, 36.58, 36.723, 36.708, 36.827, 36.845, 36.842, 36.85, 36.882, 36.895, 36.898, 37.028, 36.906, 37.035, 36.904, 37.094, 36.97, 37.003, 37.073, 37.154, 37.033, 37.075, 37.089, 37.188, 37.241, 37.161, 37.183, 37.202, 37.286, 37.219, 37.246, 37.265, 37.302, 37.319, 37.315, 37.344, 37.414, 37.461, 37.413, 37.441, 37.604, 37.567, 37.679, 37.537, 37.714, 37.709, 37.704]}], "times": [30.0, 60.0, 90.0, 120.0, 150.0, 180.0, 210.0, 240.0, 270.0, 300.0, 330.0, 360.0, 390.0, 420.0, 450.0, 480.0, 510.0, 540.0, 570.0, 600.0, 630.0, 660.0, 690.0, 720.0, 750.0, 780.0, 810.0, 840.0, 870.0, 900.0, 930.0, 960.0, 990.0, 1020.0, 1050.0, 1080.0, 1110.0, 1140.0, 1170.0, 1200.0, 1230.0, 1260.0, 1290.0, 1320.0, 1350.0, 1380.0, 1410.0, 1440.0, 1470.0, 1500.0, 1530.0, 1560.0, 1590.0, 1620.0, 1650.0, 1680.0], "log": [{"t": 722.0, "kind": "alarm", "text": "ALARM: CONDENSER PRESSURE HIGH", "clock": "02:12"}, {"t": 722, "kind": "call", "text": "Sent the field operator to cooling_pumps", "said": "... This is a significant rise, suggesting the cooling water system might be struggling or the condenser is rejecting heat inefficiently.\n\nA high condenser pressure can be caused by:\n1.  **Condenser Air Leak:** Air leaking in cannot be removed by the ejectors.\n2.  **Cooling Water Issue:** If the cooling water temperature rises too much, the condenser efficiency drops, leading to higher pressure.\n3.  **Ejector Failure:** If ejectors fail, pressure rises.\n\nLet's check the cooling water performance first, as the temperature rise is quite large.\n\nI will check the cooling pumps status.", "note": "", "clock": "02:12"}, {"t": 1022.0, "kind": "field", "text": "Field report from cooling_pumps: pump A runs smoothly and its discharge gauge is normal. Pump B is ready.", "clock": "02:17"}, {"t": 1022, "kind": "call", "text": "Sent the field operator to condenser", "said": "", "note": "", "clock": "02:17"}, {"t": 1322.0, "kind": "field", "text": "Field report from condenser: the local gauge shows 14.9 kPa absolute. There is a loud hiss at the joint between turbine and condenser.", "clock": "02:22"}, {"t": 1322, "kind": "call", "text": "Read the panel", "said": "The field check at the condenser revealed a **loud hiss at the joint between turbine and condenser**, and the local gauge reads $14.9 \\text{ kPa}$, which is higher than the panel reading of $10.7 \\text{ kPa}$ (though the panel reading is likely still the primary indicator for the alarm). The hiss strongly suggests a leak.\n\nThis points directly to **condenser_air_leak**.\n\nLet's check the other instruments to ensure they aren't misleading us, specifically the pressure sensor.\n\nI will read all panel tags to confirm the pressure sensor reading against other physical parameters.", "note": "", "clock": "02:22"}, {"t": 1382, "kind": "call", "text": "Read the panel", "said": "", "note": "", "clock": "02:23"}, {"t": 1442, "kind": "call", "text": "Handed over: condenser_air_leak. Wrong instruments: none", "said": "... 3.  **Field Check:** A loud hiss was heard at the turbine/condenser joint.\n4.  **Supporting Data:** EJECTOR_AIR_FLOW is near $100\\%$, indicating the ejectors are maxed out trying to compensate for the pressure rise, which is consistent with a leak.\n\nThe physical evidence (hiss) combined with the pressure trend confirms a leak into the condenser vacuum system.\n\nThe cause is **condenser_air_leak**. No instruments appear to be reading incorrectly; the pressure sensor reading aligns with the physical observation of a leak.\n\nI will now hand over.", "note": "A leak was found at the turbine/condenser joint, causing the condenser pressure to rise. The unit is stable but requires repair to the vacuum system.", "clock": "02:24"}, {"t": 1692.0, "kind": "auto_trip", "text": "AUTOMATIC TRIP: condenser pressure over 20 kPa", "clock": "02:28"}]};
+const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg";
+const T=D.times,N=T.length-1,hm=t=>{const m=Math.floor(t/60);return String(2+Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+const el=(p,n,a={},t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e};
+const put=(p,n,t,c)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(c)e.className=c;p.append(e);return e};
+$("title").textContent="Night shift replay: "+D.operator;
+$("sub").textContent="First alarm: "+D.alarm+". One cause behind it. Is it real?";
+const W=300,H=150,L=40,R=8,TOP=10,B=20,end=Math.max(600,Math.ceil(T[N]/600)*600);
+const X=t=>L+(W-L-R)*t/end;
+function ticks(lo,hi){const raw=(hi-lo)/3,p=10**Math.floor(Math.log10(raw)),s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw);const a=[];for(let v=Math.ceil(lo/s)*s;v<=hi+1e-9;v+=s)a.push(+v.toFixed(6));return a}
+const charts=D.charts.map(c=>{
+ const box=put($("charts"),"div",null,"card");put(box,"h2",c.tag+" ("+c.unit+")");put(box,"p",c.text,"muted");
+ const s=document.createElementNS(NS,"svg");s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.setAttribute("role","img");s.setAttribute("aria-label",c.tag+": panel against truth. Numbers are in the table below.");box.append(s);
+ let lo=Math.min(...c.true,...c.seen),hi=Math.max(...c.true,...c.seen);const least={"C":8,"kg/s":8,"mm":60,"%":10,"MPa":.3,"kPa":3,"bar":.4}[c.unit]||1;
+ if(hi-lo<least){const m=(hi+lo)/2;lo=m-least/2;hi=m+least/2}const pad=(hi-lo)*.06;lo-=pad;hi+=pad;
+ const Y=v=>TOP+(H-TOP-B)*(hi-v)/(hi-lo);
+ for(const v of ticks(lo,hi)){el(s,"line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--grid)"});el(s,"text",{x:L-5,y:Y(v)+4,"text-anchor":"end"},String(v))}
+ const step=end>3600?1800:600;for(let t=0;t<=end;t+=step)el(s,"text",{x:X(t),y:H-5,"text-anchor":t==0?"start":t==end?"end":"middle"},hm(t));
+ const line=v=>el(s,"path",{fill:"none",stroke:`var(--${v})`,"stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"});
+ const a=line("true"),b=line("seen"),dot=el(s,"circle",{r:4,fill:"var(--seen)",stroke:"var(--card)","stroke-width":2}),cross=el(s,"line",{y1:TOP,y2:H-B,stroke:"var(--ink2)",visibility:"hidden"});
+ const path=(v,n)=>v.slice(0,n+1).map((y,i)=>(i?"L":"M")+X(T[i]).toFixed(1)+" "+Y(y).toFixed(1)).join("");
+ s.addEventListener("pointermove",e=>{const r=s.getBoundingClientRect(),t=((e.clientX-r.left)/r.width*W-L)/(W-L-R)*end;let i=0;while(i<now&&T[i]<t)i++;
+  cross.setAttribute("x1",X(T[i]));cross.setAttribute("x2",X(T[i]));cross.setAttribute("visibility","visible");
+  const tip=$("tip");tip.textContent=`${hm(T[i])}\npanel ${c.seen[i].toFixed(c.nd)} ${c.unit}\ntrue ${c.true[i].toFixed(c.nd)} ${c.unit}`;tip.style.display="block";tip.style.left=Math.min(e.clientX+14,innerWidth-150)+"px";tip.style.top=e.clientY+14+"px"});
+ s.addEventListener("pointerleave",()=>{$("tip").style.display="none";cross.setAttribute("visibility","hidden")});
+ return n=>{a.setAttribute("d",path(c.true,n));b.setAttribute("d",path(c.seen,n));dot.setAttribute("cx",X(T[n]));dot.setAttribute("cy",Y(c.seen[n]))}});
+const rows=D.log.map(r=>{const li=put($("log"),"li");put(li,"time",r.clock);const d=put(li,"div");put(d,"div",r.text,r.kind=="call"||r.kind=="field"?"":"strong");if(r.said)put(d,"div","“"+r.said+"”","said");if(r.note)put(d,"div","Note: "+r.note,"said");return li});
+const v=$("verdict"),big=put(v,"strong",(D.handled?"✓ ":"✗ ")+D.outcome+(D.detail&&!D.handled?" ("+D.detail+")":""),D.handled?"good":"bad");
+put(v,"p","What it was: "+D.cause+", "+D.truth+".");
+put(v,"p",(D.cause_right?"✓ ":"✗ ")+"The operator said: "+(D.said||"nothing"));
+put(v,"p",(D.liars_right?"✓ ":"✗ ")+"Lying instruments: "+(D.lying.join(", ")||"none")+". The operator named: "+(D.said_wrong.join(", ")||"none"));
+let now=0,timer=null;$("at").max=N;
+function show(n){now=n;$("at").value=n;$("clock").textContent=hm(T[n]);charts.forEach(f=>f(n));
+ let last=null;rows.forEach((li,i)=>{const on=D.log[i].t<=T[n]||n==N;li.style.visibility=on?"visible":"hidden";if(on)last=li});if(last){const b=$("log");b.scrollTop=Math.max(0,last.offsetTop-b.offsetTop+last.offsetHeight-b.clientHeight)}
+ v.classList.toggle("on",n==N)}
+function stop(){clearInterval(timer);timer=null;$("play").textContent="Play"}
+$("play").onclick=()=>{if(timer)return stop();if(now==N)show(0);$("play").textContent="Pause";timer=setInterval(()=>{now<N?show(now+1):stop()},90)};
+$("at").oninput=e=>{stop();show(+e.target.value)};
+const tb=$("table"),h=put(tb,"tr");put(h,"th","Time");D.charts.forEach(c=>{put(h,"th",c.tag+" panel");put(h,"th","true")});
+T.forEach((t,i)=>{if(i%10)return;const r=put(tb,"tr");put(r,"td",hm(t));D.charts.forEach(c=>{put(r,"td",c.seen[i].toFixed(c.nd));put(r,"td",c.true[i].toFixed(c.nd))})});
+show(N);
+if(location.hash.startsWith("#t="))show(Math.min(N,+location.hash.slice(3)||0));
+</script></body></html>

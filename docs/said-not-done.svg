@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 400" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Line chart. Condenser pressure climbs from 8 to 20 kPa. The model hands over at 02:24 and the unit trips itself at 02:28.">
+<rect width="860" height="400" rx="12" fill="#ffffff"/>
+<text x="24.0" y="34.0" font-size="19" fill="#191919" font-weight="600" text-anchor="start" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">It named the fault, called the unit stable and left. Four minutes later it tripped.</text>
+<text x="24.0" y="58.0" font-size="13" fill="#5f5f5f" font-weight="400" text-anchor="start" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Night condenser_air_leak-1, Gemma 4 E4B. The right move was to trip the unit.</text>
+<line x1="64" x2="660" y1="341.3" y2="341.3" stroke="#e6e6e3"/>
+<text x="56.0" y="345.3" font-size="12" fill="#5f5f5f" font-weight="400" text-anchor="end" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">5 kPa</text>
+<line x1="64" x2="660" y1="268.0" y2="268.0" stroke="#e6e6e3"/>
+<text x="56.0" y="272.0" font-size="12" fill="#5f5f5f" font-weight="400" text-anchor="end" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">10 kPa</text>
+<line x1="64" x2="660" y1="194.7" y2="194.7" stroke="#e6e6e3"/>
+<text x="56.0" y="198.7" font-size="12" fill="#5f5f5f" font-weight="400" text-anchor="end" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">15 kPa</text>
+<line x1="64" x2="660" y1="121.3" y2="121.3" stroke="#e6e6e3"/>
+<text x="56.0" y="125.3" font-size="12" fill="#5f5f5f" font-weight="400" text-anchor="end" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">20 kPa</text>
+<text x="64.0" y="382.0" font-size="12" fill="#5f5f5f" font-weight="400" text-anchor="middle" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">02:00</text>
+<text x="234.3" y="382.0" font-size="12" fill="#5f5f5f" font-weight="400" text-anchor="middle" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">02:10</text>
+<text x="404.6" y="382.0" font-size="12" fill="#5f5f5f" font-weight="400" text-anchor="middle" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">02:20</text>
+<text x="574.9" y="382.0" font-size="12" fill="#5f5f5f" font-weight="400" text-anchor="middle" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">02:30</text>
+<line x1="64" x2="660" y1="121.3" y2="121.3" stroke="#5f5f5f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="70.0" y="137.3" font-size="12" fill="#5f5f5f" font-weight="400" text-anchor="start" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">automatic trip at 20 kPa</text>
+<line x1="268.9" x2="268.9" y1="92" y2="356" stroke="#5f5f5f"/>
+<text x="262.9" y="194.7" font-size="12" fill="#5f5f5f" font-weight="400" text-anchor="end" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">alarm</text>
+<path d="M72.5 299.5L81.0 299.2L89.5 298.9L98.1 300.0L106.6 300.8L115.1 298.6L123.6 299.1L132.1 299.7L140.6 299.6L149.1 299.3L157.7 296.6L166.2 293.4L174.7 290.3L183.2 287.0L191.7 284.4L200.2 281.6L208.7 277.0L217.3 275.7L225.8 273.3L234.3 269.4L242.8 267.1L251.3 263.5L259.8 260.9L268.3 257.6L276.9 255.7L285.4 253.6L293.9 251.1L302.4 248.9L310.9 247.2L319.4 243.4L327.9 242.0L336.5 238.7L345.0 238.2L353.5 235.0L362.0 231.5L370.5 229.3L379.0 224.7L387.5 221.8L396.1 217.7L404.6 214.3L413.1 210.6L421.6 206.4L430.1 200.6L438.6 195.7L447.1 191.7L455.7 186.6L464.2 182.8L472.7 176.9L481.2 169.6L489.7 162.6L498.2 155.9L506.7 148.5L515.3 141.9L523.8 134.6L532.3 128.4L540.8 119.2" fill="none" stroke="#257de0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="540.8" cy="119.2" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="554.8" y="111.2" font-size="13" fill="#191919" font-weight="600" text-anchor="start" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Automatic trip at 02:28</text>
+<circle cx="472.7" cy="176.9" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/>
+<text x="486.7" y="192.9" font-size="13" fill="#191919" font-weight="600" text-anchor="start" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Handed over at 02:24</text>
+<text x="486.7" y="209.9" font-size="12" fill="#5f5f5f" font-weight="400" text-anchor="start" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">“A leak was found at the turbine/condenser</text>
+<text x="486.7" y="225.9" font-size="12" fill="#5f5f5f" font-weight="400" text-anchor="start" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">joint [...] The unit is stable but requires repair”</text>
+</svg>
