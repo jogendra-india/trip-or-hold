@@ -8,6 +8,17 @@
 
 Shutting down a unit for nothing is a costly mistake. So is keeping it running when a tube has burst. Agent tests usually reward finding a problem. This one also counts the problems that were not there.
 
+## Play it in the browser
+
+You can take the same nights yourself, with no install. Download [docs/index.html](docs/index.html) and open it in a browser, on a computer or a phone. It is one file, it needs no server and it sends nothing anywhere.
+
+![The game: an alarm says that a turbine bearing is hot, a drawing of the plant shows its instruments, and four suspects explain what each would do to the readings](docs/game.png)
+
+- **With clues:** you see four suspects for the alarm and what each would do to the readings. Made for people who have never seen a power plant.
+- **Same rules as the AI:** no clues, all 20 causes, and every look at the panel costs a minute, as it does for a model.
+
+After each night the game shows what was really wrong, what the panel hid, and what each recorded model did on that same night. The page runs its own copy of the simulator. The tests compare the two on 320 nights, minute by minute, including every recorded model night. The comparison is with the three small models in the table below, one run each, so beating them does not mean beating AI in general.
+
 ## How it works
 
 - **Five alarms, four truths behind each.** For every alarm there is a night where the unit must be tripped, one where a standby or a bypass fixes it, one where an instrument lies, and one where nothing is wrong. The first alarm is the same on all four, so it gives nothing away.
@@ -112,6 +123,8 @@ These are close, and each does something this one does not. The list comes from 
 - [arXiv 2606.28011](https://arxiv.org/abs/2606.28011): language model agents on a mixing module and a reactor, with sensor faults and fault-free runs.
 - [margin-bench](https://github.com/takzen/margin-bench): tank level control and control design tasks.
 
+The game has relatives too. [Praxis](https://fiberoptck.itch.io/praxis-nuclear-operator) and [SCRAM](https://itskellen.itch.io/scram) are browser games about running or shutting down a simulated reactor, and [TetrisBench](https://tetrisbench.com) lets people play Tetris against models.
+
 ## Sources
 
 - K. J. Åström and R. D. Bell, "Drum-boiler dynamics", Automatica 36 (2000), 363-378. The drum model here is a simplified version.
@@ -127,4 +140,6 @@ python -m pytest
 
 They check the steam tables, the mass and energy balances, that the first alarm never gives the truth away, that a careful rule-based operator can solve the nights, that single habits cannot, and that malformed calls are survived.
 
-MIT licence.
+The game's tests need Node.js and are skipped without it. After a change in `game/`, `triporhold/` or `results/`, run `python game/build.py` to write `docs/index.html` again.
+
+MIT licence. The game page contains the fonts Barlow and Barlow Condensed under the [SIL Open Font License](game/fonts/OFL.txt).
