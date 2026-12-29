@@ -55,7 +55,7 @@ The baselines are fixed habits: trip always, leave everything, start every stand
 - **gpt-oss leaves too early.** It handed over after one or two calls on 14 of 20 nights. The 8 nights it handled are exactly the 8 that need no action at all, and it missed all five real emergencies.
 - **Granite trips.** It shut the unit down on 15 of 20 nights, 10 of them for nothing. It got all five real emergencies right that way, and blamed a sensor each time.
 
-Two gpt-oss nights had to be run again: the model wrote tool calls that llama.cpp refused with a server error, and the first version of the runner took that for an outage. It now costs the model a minute like any other mistake. Three more were started and stopped because they were too slow on this machine, so they are not in the table: Llama 3.2 3B had finished six nights, none of them clean, and Qwen3.5 4B and LFM2.5 8B had not finished one.
+Two gpt-oss nights had to be run again: the model wrote tool calls that llama.cpp refused with a server error, and the first version of the runner took that for an outage. It now costs the model a minute like any other mistake. Three more models were started and stopped because they were too slow on that machine, so they are not in the table: Llama 3.2 3B had finished six nights, none of them clean, and Qwen3.5 4B and LFM2.5 8B had not finished one.
 
 ![Line chart: Gemma names the condenser air leak, hands over at 02:24 with the words "the unit is stable", and the unit trips itself at 02:28](docs/said-not-done.svg)
 
