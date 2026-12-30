@@ -10,7 +10,7 @@ Shutting down a unit for nothing is a costly mistake. So is keeping it running w
 
 ## Play it in the browser
 
-You can take the same nights yourself, with no install. Download [docs/index.html](docs/index.html) and open it in a browser, on a computer or a phone. It is one file, it needs no server and it sends nothing anywhere.
+**[Play it here](https://jogendra-india.github.io/trip-or-hold/)**, on a computer or a phone, with no install. The game is one file, [docs/index.html](docs/index.html), so you can also download it and play offline. It sends nothing anywhere.
 
 ![The game: an alarm says that a turbine bearing is hot, a drawing of the plant shows its instruments, and four suspects explain what each would do to the readings](docs/game.png)
 
